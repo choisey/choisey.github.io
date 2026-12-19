@@ -1,1 +1,219 @@
-Hello
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>choisey · sandbox</title>
+<meta name="description" content="Personal sandbox of a software developer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/earth.jpg">
+<style>
+  :root { --accent: #7cf3c4; --ink: #f2f5f7; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { background: #05070a; color: var(--ink); }
+  body { font-family: 'Space Grotesk', system-ui, sans-serif; overflow-x: hidden; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+  .slides { position: absolute; inset: -4%; transition: transform .6s ease-out; }
+  .slide {
+    position: absolute; inset: 0; background: center / cover no-repeat;
+    opacity: 0; transform: scale(1.02);
+    transition: opacity 2s ease;
+  }
+  .slide.on { opacity: 1; animation: kenburns 9s linear forwards; }
+  .slide:nth-child(2n).on { animation-name: kenburns2; }
+  @keyframes kenburns  { from { transform: scale(1.02) translate(0,0); } to { transform: scale(1.16) translate(-2%, -1.5%); } }
+  @keyframes kenburns2 { from { transform: scale(1.16) translate(2%, 1%); } to { transform: scale(1.02) translate(0,0); } }
+
+  .hero::before {               /* vignette + legibility */
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,.05) 0%, rgba(0,0,0,.65) 100%),
+      linear-gradient(to bottom, rgba(5,7,10,.25), rgba(5,7,10,.1) 40%, rgba(5,7,10,.9));
+  }
+  .hero::after {                /* faint scanlines */
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .18;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.06) 0 1px, transparent 1px 3px);
+  }
+
+  .title {
+    position: absolute; z-index: 2; left: 0; right: 0; top: 50%;
+    transform: translateY(-50%); text-align: center; padding: 0 1rem;
+  }
+  .title h1 {
+    font-weight: 700; letter-spacing: -.04em; line-height: .9;
+    font-size: clamp(4rem, 17vw, 15rem);
+    text-shadow: 0 10px 60px rgba(0,0,0,.6);
+  }
+  .title h1 span {
+    display: inline-block; opacity: 0; filter: blur(18px); transform: translateY(.3em);
+    animation: rise 1.2s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  @keyframes rise { to { opacity: 1; filter: blur(0); transform: none; } }
+
+  .term {
+    margin-top: 1.4rem; font: 400 clamp(.9rem, 2.2vw, 1.25rem) 'JetBrains Mono', monospace;
+    color: var(--accent); opacity: 0; animation: fade 1s 1.4s forwards;
+    text-shadow: 0 0 18px rgba(124,243,196,.5);
+  }
+  .term::before { content: '$ '; color: rgba(255,255,255,.55); }
+  .cursor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes fade  { to { opacity: 1; } }
+
+  .bars { position: absolute; z-index: 2; left: 50%; bottom: 2.2rem; transform: translateX(-50%); display: flex; gap: .5rem; }
+  .bars button {
+    width: 3rem; height: 3px; border: 0; background: rgba(255,255,255,.22); cursor: pointer; position: relative; overflow: hidden;
+  }
+  .bars button::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+  .bars button.on::after { animation: fill var(--dur) linear forwards; }
+  @keyframes fill { to { transform: scaleX(1); } }
+
+  .cue {
+    position: absolute; z-index: 2; right: 2rem; bottom: 1.6rem; width: 26px; height: 42px;
+    border: 2px solid rgba(255,255,255,.5); border-radius: 14px; display: block;
+  }
+  .cue::after {
+    content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px;
+    background: var(--ink); border-radius: 2px; animation: wheel 1.8s ease-in-out infinite;
+  }
+  @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+  /* ---------- panels ---------- */
+  .panel { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .panel .bg {
+    position: absolute; left: 0; right: 0; top: -15%; height: 130%;
+    background: center / cover no-repeat; will-change: transform;
+  }
+  .panel::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, #05070a, rgba(5,7,10,.25) 25%, rgba(5,7,10,.25) 75%, #05070a); }
+  .panel h2 {
+    position: relative; z-index: 2; font-weight: 300; letter-spacing: .3em; text-transform: lowercase;
+    font-size: clamp(2.5rem, 10vw, 8rem); padding-left: .3em;
+    opacity: 0; transform: translateY(60px) scale(.96); filter: blur(10px);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.2,.7,.2,1), filter 1.2s ease;
+  }
+  .panel h2 b { font-weight: 700; color: var(--accent); }
+  .panel.in h2 { opacity: 1; transform: none; filter: none; }
+
+  footer { padding: 3rem 1rem 3.5rem; text-align: center; font: 400 .85rem 'JetBrains Mono', monospace; color: rgba(255,255,255,.5); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.3); transition: color .3s, border-color .3s; }
+  footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+  @media (max-width: 600px) { .cue { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide.on, .title h1 span, .term, .cue::after, .cursor { animation: none !important; opacity: 1; filter: none; transform: none; }
+    .panel h2 { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="slides" id="slides">
+    <div class="slide on" style="background-image:url(img/earth.jpg)"></div>
+    <div class="slide" style="background-image:url(img/board.jpg)"></div>
+    <div class="slide" style="background-image:url(img/servers.jpg)"></div>
+    <div class="slide" style="background-image:url(img/laptop.jpg)"></div>
+  </div>
+  <div class="title">
+    <h1 id="name">choisey</h1>
+    <p class="term"><span id="typed"></span><span class="cursor"></span></p>
+  </div>
+  <nav class="bars" id="bars" aria-label="Slides"></nav>
+  <a class="cue" href="#p1" aria-label="Scroll down"></a>
+</header>
+
+<section class="panel" id="p1"><div class="bg" style="background-image:url(img/screens.jpg)"></div><h2>build</h2></section>
+<section class="panel"><div class="bg" style="background-image:url(img/circuit.jpg)"></div><h2>break</h2></section>
+<section class="panel"><div class="bg" style="background-image:url(img/cables.jpg)"></div><h2>re<b>peat</b></h2></section>
+
+<footer>
+  <a href="https://github.com/choisey">github.com/choisey</a> &nbsp;·&nbsp; &copy; <span id="yr"></span>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* staggered letters */
+  const h1 = document.getElementById('name');
+  h1.innerHTML = [...h1.textContent].map((c, i) => `<span style="animation-delay:${.15 + i * .08}s">${c}</span>`).join('');
+
+  /* slideshow */
+  const DUR = 7000;
+  const slides = [...document.querySelectorAll('.slide')];
+  const bars = document.getElementById('bars');
+  bars.style.setProperty('--dur', DUR + 'ms');
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Slide ' + (i + 1));
+    b.onclick = () => show(i);
+    bars.appendChild(b);
+  });
+  const btns = [...bars.children];
+  let cur = 0, timer;
+  function show(n) {
+    slides[cur].classList.remove('on');
+    btns[cur].classList.remove('on');
+    cur = (n + slides.length) % slides.length;
+    void slides[cur].offsetWidth;            // restart animations
+    slides[cur].classList.add('on');
+    void btns[cur].offsetWidth;
+    btns[cur].classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(() => show(cur + 1), DUR);
+  }
+  show(0);
+
+  /* typed terminal line */
+  const words = ['./sandbox', 'make && ./run', 'epoll · threads · i/o', 'git commit -m "try again"'];
+  const out = document.getElementById('typed');
+  let w = 0, ch = 0, del = false;
+  (function type() {
+    const s = words[w];
+    out.textContent = s.slice(0, ch);
+    let wait = del ? 35 : 85;
+    if ( !del && ch === s.length ) { del = true; wait = 2200; }
+    else if ( del && ch === 0 ) { del = false; w = (w + 1) % words.length; wait = 400; }
+    ch += del ? -1 : 1;
+    if ( del && ch < 0 ) ch = 0;
+    setTimeout(type, wait);
+  })();
+  if ( reduce ) return;
+
+  /* mouse parallax on hero */
+  const box = document.getElementById('slides');
+  addEventListener('mousemove', e => {
+    const x = (e.clientX / innerWidth - .5) * -24, y = (e.clientY / innerHeight - .5) * -16;
+    box.style.transform = `translate(${x}px, ${y}px)`;
+  });
+
+  /* scroll parallax on panels */
+  const panels = [...document.querySelectorAll('.panel')];
+  let ticking = false;
+  function para() {
+    panels.forEach(p => {
+      const r = p.getBoundingClientRect();
+      if ( r.bottom < 0 || r.top > innerHeight ) return;
+      const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;  // -1..1
+      p.firstElementChild.style.transform = `translateY(${k * 12}%) scale(1.05)`;
+    });
+    ticking = false;
+  }
+  addEventListener('scroll', () => { if ( !ticking ) { ticking = true; requestAnimationFrame(para); } }, { passive: true });
+  addEventListener('resize', para);
+  para();
+})();
+
+/* reveal panel words (also runs under reduced motion) */
+const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .35 });
+document.querySelectorAll('.panel').forEach(p => io.observe(p));
+</script>
+</body>
+</html>
